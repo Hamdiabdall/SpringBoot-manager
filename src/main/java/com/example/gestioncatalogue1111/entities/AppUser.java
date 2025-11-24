@@ -19,8 +19,7 @@ public class AppUser {
     @Column(unique = true)
     private String username;
     private String password;
-    private String userName;
-    private String mail;
+    private String email;
 
     @ManyToMany(fetch = FetchType.EAGER)
     private List<AppRole> roles;

@@ -21,45 +21,39 @@ import java.util.UUID;
 @SpringBootApplication
 public class Gestioncatalogue1111Application {
 
-
     @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
-
-    @Bean
-    CommandLineRunner runner(AppRoleRepository roleRepository, AppUserRepository appUserRepository){
+    CommandLineRunner runner(AppRoleRepository roleRepository, AppUserRepository appUserRepository,
+            PasswordEncoder passwordEncoder) {
         return args -> {
 
-            AppRole appRole1 = AppRole.builder().nom("ADMIN").build();
-            AppRole appRole2 = AppRole.builder().nom("USER").build();
+            if (roleRepository.count() == 0) {
+                roleRepository.save(AppRole.builder().nom("USER").build());
+                roleRepository.save(AppRole.builder().nom("ADMIN").build());
+            }
 
-            roleRepository.save(appRole1);
-            roleRepository.save(appRole2);
+            AppRole roleUser = roleRepository.findById("USER").orElseThrow();
+            AppRole roleAdmin = roleRepository.findById("ADMIN").orElseThrow();
 
-            appUserRepository.save(AppUser.builder()
-                    .id(UUID.randomUUID().toString())
-                    .username("mohamed")
-                    .mail("mohamed@gmail.com")
-                    .password(passwordEncoder().encode("1234"))
-                    .roles((List.of(appRole1, appRole2)))
-                    .build()
-            );
+            if (appUserRepository.count() == 0) {
+                appUserRepository.save(AppUser.builder()
+                        .id(UUID.randomUUID().toString())
+                        .username("user")
+                        .email("user@gmail.com")
+                        .password(passwordEncoder.encode("1234"))
+                        .roles(List.of(roleUser))
+                        .build());
 
-
-            appUserRepository.save(AppUser.builder()
-                    .id(UUID.randomUUID().toString())
-                    .username("ahmed")
-                    .mail("ahmed@gmail.com")
-                    .password(passwordEncoder().encode("1234"))
-                    .roles((List.of(appRole1, appRole2)))
-                    .build()
-            );
-
-
+                appUserRepository.save(AppUser.builder()
+                        .id(UUID.randomUUID().toString())
+                        .username("admin")
+                        .email("admin@gmail.com")
+                        .password(passwordEncoder.encode("1234"))
+                        .roles(List.of(roleUser, roleAdmin))
+                        .build());
+            }
         };
     }
+
     public static void main(String[] args) {
         SpringApplication.run(Gestioncatalogue1111Application.class, args);
     }
